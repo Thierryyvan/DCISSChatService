@@ -205,8 +205,10 @@ public class ClientMsg {
 		c.addMessageListener(p -> {
 
     String time = java.time.LocalTime.now().withNano(0).toString();
+	if (p.type == MessageType.BROADCAST) {
+    System.out.println("[" + time + "] [ALL depuis USER " + p.srcId + "] " + new String(p.data));
 
-    if (p.type == MessageType.INFO) {
+} else if (p.type == MessageType.INFO) {
         String msg = new String(p.data);
 
         if (msg.startsWith("GROUP_CREATED:")) {
@@ -250,7 +252,7 @@ public class ClientMsg {
 		Scanner sc = new Scanner(System.in);
 		String lu = null;
 		while (!"/quit".equals(lu)) {
-			System.out.println("Commande ? (/msg, /gmsg, /group, /groups, /add, /remove, /delete, /quit)");
+			System.out.println("Commande ? (/msg, /gmsg, /all, /group, /groups, /add, /remove, /delete, /quit)");
 			lu = sc.nextLine();
 			try {
 				// MESSAGE
@@ -292,6 +294,24 @@ public class ClientMsg {
 
 		            c.sendPacket(groupId, bos.toByteArray());
 		        }
+				
+				// BROADCAST
+               else if (lu.equals("/all")) {
+
+    			System.out.println("Message ?");
+    			String msg = sc.nextLine();
+
+    			ByteArrayOutputStream bos = new ByteArrayOutputStream();
+   				 DataOutputStream dos2 = new DataOutputStream(bos);
+
+   				 dos2.writeByte(MessageType.BROADCAST.ordinal());
+    			dos2.write(msg.getBytes());
+
+    			dos2.flush();
+
+    			c.sendPacket(0, bos.toByteArray());
+   				 System.out.println("Broadcast envoyé !");
+		}
 
 		        // CREATE GROUP
 		        else if (lu.equals("/group")) {

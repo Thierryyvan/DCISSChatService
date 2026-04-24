@@ -52,6 +52,9 @@ public class ServerPacketProcessor implements PacketProcessor {
 			case DELETE_GROUP:
 		        deleteGroup(p, buf);
 		        break;
+				case BROADCAST:
+    broadcast(p);
+    break;
 			default:
 				LOG.warning("Server message of type=" + type + " not handled by procesor");
 		}
@@ -148,7 +151,7 @@ public class ServerPacketProcessor implements PacketProcessor {
 	    GroupMsg g = server.getGroup(groupId);
 	    if (g == null) return;
 
-	    // 🔥 notifier tous les membres AVANT suppression
+	    //  notifier tous les membres AVANT suppression
 	    for (UserMsg u : g.getMembers()) {
 	        String msg = "GROUP_DELETED:" + groupId;
 	        Packet info = new Packet(MessageType.INFO, 0, u.getId(), msg.getBytes());
@@ -157,5 +160,13 @@ public class ServerPacketProcessor implements PacketProcessor {
 
 	    server.removeGroup(groupId);
 	}
+
+public void broadcast(Packet p) {
+    Packet out = new Packet(MessageType.BROADCAST, p.srcId, -999, p.data);
+    server.broadcast(p.srcId, out);
+}
+
+
+
 
 }

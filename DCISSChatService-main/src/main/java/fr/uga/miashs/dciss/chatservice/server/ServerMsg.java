@@ -130,6 +130,17 @@ public class ServerMsg implements Serializable {
 	        }
 	    }
 	}
+
+public void broadcast(int srcId, Packet p) {
+    for (UserMsg u : users.values()) {
+        if (u.getId() != srcId) {
+            u.process(p);
+        }
+    }
+}
+
+
+
 	
 	public void saveState() {
 		try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream("server.dat"))) {
